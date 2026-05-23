@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presence</title>
+  <link rel="stylesheet" href="styles.css?v=47" />
+</head>
+<body>
+  <div class="weather-pane" aria-hidden="true">
+    <span class="rain r1"></span>
+    <span class="rain r2"></span>
+    <span class="rain r3"></span>
+    <span class="rain r4"></span>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <section class="auth-screen" id="authScreen" aria-labelledby="authTitle">
+    <div class="auth-panel">
+      <div class="brand auth-brand">
+        <span class="brand-mark"></span>
+        <span>Presence</span>
+      </div>
+      <p class="kicker">local prototype account</p>
+      <h1 id="authTitle">Come in quietly.</h1>
+      <p class="auth-copy">Create a local test account with a real name and phone or email anchor. Display names can be expressive; identity stays human-scale. Nothing leaves this browser yet.</p>
+
+      <div class="auth-toggle" role="tablist" aria-label="Authentication mode">
+        <button class="auth-tab active" type="button" data-auth-mode="signup">Create</button>
+        <button class="auth-tab" type="button" data-auth-mode="login">Log in</button>
+      </div>
+
+      <form class="auth-form" id="authForm" novalidate>
+        <div class="auth-name-grid" id="realNameFields">
+          <label for="firstNameInput">
+            First name
+            <input id="firstNameInput" autocomplete="given-name" placeholder="Alex" />
+          </label>
+          <label for="lastNameInput">
+            Last name
+            <input id="lastNameInput" autocomplete="family-name" placeholder="Cohen" />
+          </label>
+        </div>
+        <label id="displayNameLabel" for="displayNameInput">
+          Display name optional
+          <input id="displayNameInput" autocomplete="nickname" placeholder="elliot" />
+        </label>
+        <label for="phoneInput">
+          Phone or email
+          <input id="phoneInput" autocomplete="username" inputmode="email" placeholder="555 014 1999 or alex@example.com" required />
+        </label>
+        <label for="passwordInput">
+          Password
+          <input id="passwordInput" autocomplete="current-password" type="password" minlength="4" placeholder="4+ characters" required />
+        </label>
+        <label id="statusSeedLabel" for="statusSeedInput">
+          <span id="statusSeedText">First status</span>
+          <input id="statusSeedInput" placeholder="awake but barely" />
+        </label>
+        <button type="submit" id="authSubmit">Create account</button>
+        <p class="auth-error" id="authError" role="alert"></p>
+        <p class="auth-hint" id="authHint" hidden>Stable test login: alex@example.com / password</p>
+      </form>
+    </div>
+  </section>
+
+  <div class="app-shell is-locked" id="appShell">
+    <aside class="rail" aria-label="Primary">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <span>Presence</span>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav active" data-view="layer" aria-pressed="true">
+          <span>⌂</span> Home
+        </button>
+        <button class="nav" data-view="profile" aria-pressed="false">
+          <span>◇</span> Profile
+        </button>
+        <button class="nav" data-view="feed" aria-pressed="false">
+          <span>☷</span> Feed
+        </button>
+        <button class="nav" data-view="settings" aria-pressed="false">
+          <span>⚙</span> Settings
+        </button>
+      </nav>
+
+      <section class="sound-module" aria-label="Current song">
+        <div class="album-art">
+          <span></span>
+        </div>
+        <div>
+          <p class="kicker">profile song</p>
+          <h2 id="railSong">Bags</h2>
+          <p id="railArtist">Clairo</p>
+        </div>
+        <div class="player-controls" aria-label="Playback controls">
+          <button aria-label="Previous">‹</button>
+          <button aria-label="Pause">Ⅱ</button>
+          <button aria-label="Next">›</button>
+        </div>
+      </section>
+
+      <section class="finite-feed rail-feed" aria-labelledby="feedTitle">
+        <div class="section-heading compact">
+          <h2 id="feedTitle">Last 24 Hours</h2>
+          <p><span id="feedCount">4</span> updates expire naturally</p>
+        </div>
+        <div id="feedList" class="feed-list">
+          <article class="feed-item" data-feed>
+            <span class="feed-dot rose"></span>
+            <div>
+              <strong>Ava changed her profile song</strong>
+              <p>Crushed Velvet · the room shifted warmer.</p>
+            </div>
+            <time>May 20, 1:17 AM</time>
+          </article>
+          <article class="feed-item" data-feed>
+            <span class="feed-dot blue"></span>
+            <div>
+              <strong>Late Night is active</strong>
+              <p>6 people drifting, 2 listening together.</p>
+            </div>
+            <time>May 20, 1:12 AM</time>
+          </article>
+          <article class="feed-item" data-feed>
+            <span class="feed-dot green"></span>
+            <div>
+              <strong>Miles posted a temporary thought</strong>
+              <p>“come save me from retail”</p>
+            </div>
+            <time>May 20, 12:48 AM</time>
+          </article>
+          <article class="feed-item" data-feed>
+            <span class="feed-dot amber"></span>
+            <div>
+              <strong>Ruby left a voice glimmer</strong>
+              <p>9 seconds, only visible tonight.</p>
+            </div>
+            <time>May 20, 12:32 AM</time>
+          </article>
+        </div>
+      </section>
+
+      <section class="self-card" aria-label="Your presence">
+        <div class="avatar you" id="selfAvatar">e</div>
+        <div>
+          <strong id="selfName">elliot</strong>
+          <p id="selfMood">wandering, open to talk</p>
+        </div>
+        <span class="battery">62%</span>
+      </section>
+      <button class="sign-out" id="signOutButton" type="button">Sign out</button>
+    </aside>
+
+    <main>
+      <section id="layer" class="view active-view" aria-labelledby="layerTitle">
+        <header class="presence-hero">
+          <div class="hero-copy">
+            <h1 id="layerTitle"><span id="homeGreeting">good evening, elliot</span></h1>
+            <p class="kicker" id="liveContext">checking time and weather...</p>
+          </div>
+          <form class="status-composer" id="statusForm">
+            <label for="statusInput">away message</label>
+            <textarea id="statusInput" rows="3">in bed watching rain hit the window</textarea>
+            <div class="composer-actions">
+              <select id="moodSelect" aria-label="Presence mood">
+                <option>wandering</option>
+                <option>quiet</option>
+                <option>in headphones</option>
+                <option>recharging</option>
+                <option>night drive</option>
+              </select>
+              <button type="submit">Glow</button>
+            </div>
+          </form>
+        </header>
+
+        <section class="people-band" aria-label="Friend statuses">
+          <div class="section-heading">
+            <h2>people</h2>
+            <p>Live states from people here right now</p>
+          </div>
+          <div class="people-strip">
+            <button class="person-tile active" data-person="ava" data-profile-user="ava">
+              <span class="avatar ava">a</span>
+              <strong>Ava</strong>
+              <em>deep in Ethel Cain mode</em>
+              <small>in headphones</small>
+            </button>
+            <button class="person-tile" data-person="ruby" data-profile-user="ruby">
+              <span class="avatar ruby">r</span>
+              <strong>Ruby</strong>
+              <em>trying not to spiral</em>
+              <small>quiet</small>
+            </button>
+            <button class="person-tile" data-person="miles" data-profile-user="miles">
+              <span class="avatar miles">m</span>
+              <strong>Miles</strong>
+              <em>come save me from retail</em>
+              <small>social</small>
+            </button>
+            <button class="person-tile" data-person="josh" data-profile-user="josh">
+              <span class="avatar josh">j</span>
+              <strong>Josh</strong>
+              <em>Brooklyn feels weird tonight</em>
+              <small>awake</small>
+            </button>
+            <button class="person-tile" data-person="sienna" data-profile-user="sienna">
+              <span class="avatar sienna">s</span>
+              <strong>Sienna</strong>
+              <em>low battery, good playlist</em>
+              <small>recharging</small>
+            </button>
+            <button class="person-tile add-tile" type="button">
+              <span>＋</span>
+              <strong>add friend</strong>
+            </button>
+          </div>
+        </section>
+
+        <div class="layer-grid layer-grid-single">
+          <section class="night-map" aria-label="Active presence map">
+            <div class="map-sky">
+              <span class="window w1"></span>
+              <span class="window w2"></span>
+              <span class="window w3"></span>
+              <span class="window w4"></span>
+              <span class="window w5"></span>
+            </div>
+            <div class="map-note">
+              <p class="kicker">active now</p>
+              <h2>4 friends glowing in the room</h2>
+              <p>A non-location presence field. Each light is a person currently awake, idle, listening, or open to talk.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="messages" class="message-drawer" aria-labelledby="messagesTitle" aria-hidden="true">
+        <div class="messages-layout">
+          <aside class="thread-list">
+            <div class="section-heading compact">
+              <h2 id="messagesTitle">Messages</h2>
+              <p>Conversations that feel inhabited</p>
+            </div>
+            <input type="search" placeholder="Search people or songs" />
+            <button class="thread selected" data-profile-user="ruby">
+              <span class="avatar ruby">r</span>
+              <strong>Ruby</strong>
+              <em>anyone awake?</em>
+            </button>
+            <button class="thread" data-profile-user="ava">
+              <span class="avatar ava">a</span>
+              <strong>Ava</strong>
+              <em>listening with you</em>
+            </button>
+            <button class="thread" data-profile-user="miles">
+              <span class="avatar miles">m</span>
+              <strong>Miles</strong>
+              <em>sent a photo wall</em>
+            </button>
+          </aside>
+
+          <section class="conversation">
+            <header class="conversation-top">
+              <div>
+                <h2>Ruby</h2>
+                <p>quiet · listening · open to talk</p>
+              </div>
+              <button class="drawer-close" id="closeMessagesButton" type="button" aria-label="Close messages">×</button>
+            </header>
+            <div class="chat-stage">
+              <div class="bubble left">anyone awake</div>
+              <div class="bubble left">yea just got back</div>
+              <div class="bubble right">watching the rain hit the fire escape</div>
+              <div class="ambient-reaction">Ava changed the light to warm amber</div>
+              <div class="bubble left">brooklyn is so quiet rn</div>
+              <div class="bubble right soft">stay for one song?</div>
+            </div>
+            <footer class="message-box">
+              <button aria-label="Voice note">◉</button>
+              <input placeholder="Type without performing..." />
+              <button>Send</button>
+            </footer>
+          </section>
+        </div>
+      </section>
+
+      <section id="rooms" class="room-drawer" aria-labelledby="roomsTitle" aria-hidden="true">
+        <header class="room-drawer-top">
+          <div class="room-drawer-title">
+            <p class="kicker">room</p>
+            <h2 id="roomsTitle">late night</h2>
+            <span>6 members</span>
+          </div>
+          <div class="room-tabs" role="tablist" aria-label="Rooms">
+            <button class="room-tab active" data-room="late">Late Night</button>
+            <button class="room-tab" data-room="shore">North Shore Girls</button>
+            <button class="room-tab" data-room="smokers">The Smokers Outside</button>
+          </div>
+          <button class="drawer-close" id="closeRoomsButton" type="button" aria-label="Close rooms">×</button>
+        </header>
+
+        <div class="room-environment" id="roomEnvironment">
+          <section class="room-canvas">
+            <div class="memory-wall">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="room-title">
+              <p class="kicker" id="roomKicker">room open since 10:44 PM</p>
+              <h2 id="roomName">Late Night</h2>
+              <p id="roomDescription">No plans, no pressure, just good company in the quiet hours.</p>
+            </div>
+            <footer class="room-chat-box">
+              <button aria-label="Add to room">＋</button>
+              <input placeholder="message the room..." />
+              <button aria-label="Room reaction">☺</button>
+              <button aria-label="Voice drift">◉</button>
+            </footer>
+          </section>
+
+          <aside class="room-side">
+            <h2>Now Here</h2>
+            <button class="presence-row" type="button" data-profile-user="self"><span class="avatar you" data-self-initial>e</span><p><span data-self-name>elliot</span><br><small data-self-state>wandering</small></p></button>
+            <button class="presence-row" type="button" data-profile-user="ava"><span class="avatar ava">a</span><p>ava<br><small>in headphones</small></p></button>
+            <button class="presence-row" type="button" data-profile-user="miles"><span class="avatar miles">m</span><p>miles<br><small>online</small></p></button>
+            <button class="presence-row" type="button" data-profile-user="ruby"><span class="avatar ruby">r</span><p>ruby<br><small>quiet</small></p></button>
+            <button class="presence-row" type="button" data-profile-user="josh"><span class="avatar josh">j</span><p>josh<br><small>away</small></p></button>
+            <button class="presence-row" type="button" data-profile-user="sienna"><span class="avatar sienna">s</span><p>sienna<br><small>listening</small></p></button>
+            <div class="playlist-card">
+              <p class="kicker">shared listening</p>
+              <strong id="roomSong">Crushed Velvet</strong>
+              <span>subtle tint enabled</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="profile" class="view" aria-labelledby="profileTitle">
+        <article class="profile-page public-profile-page">
+          <header class="profile-toolbar">
+            <button class="profile-back" id="profileBackButton" type="button" aria-label="Back to home">‹</button>
+          </header>
+
+          <section class="profile-public-hero">
+            <div class="profile-banner" aria-hidden="true"></div>
+            <div class="profile-identity-row">
+              <div class="profile-window" id="profileWindow">
+                <img id="profilePhoto" alt="" hidden />
+                <div class="profile-photo-empty" id="profilePhotoEmpty">
+                  <span data-self-initial>e</span>
+                </div>
+              </div>
+
+              <section class="profile-info">
+                <p class="kicker" id="profileKicker">public profile</p>
+                <h1><span id="profileTitle">ava poole</span><span class="profile-star" id="profileVerifiedBadge">★</span></h1>
+                <p class="profile-handle" id="profileHandle">@avapoole</p>
+                <p class="profile-status" id="profileStatus">in the city tonight<br>it’s a good night to be alive</p>
+                <div class="profile-stats" id="profileStats"></div>
+              </section>
+
+            </div>
+          </section>
+
+          <section class="moments-panel public-profile-content">
+            <nav class="profile-tabs" aria-label="Profile sections">
+              <div class="profile-tab-group">
+                <button class="active" type="button" data-profile-tab="posts">posts</button>
+                <button type="button" data-profile-tab="boards">boards</button>
+              </div>
+              <button class="profile-follow" id="profileActionButton" type="button">follow feed</button>
+            </nav>
+            <div class="moments-list profile-public-grid" id="momentsGrid">
+              <article class="empty-moment">Create an account, post something, upload a photo, or save a repost to start filling this profile.</article>
+            </div>
+            <section class="profile-about-drawer" id="profileAboutPanel" hidden>
+              <div class="profile-song-card">
+                <span class="mini-cover" id="profileMiniCover"></span>
+                <div>
+                  <p class="kicker">profile song</p>
+                  <strong id="profileSongTitle">Bags</strong>
+                  <p id="profileSongArtist">Clairo</p>
+                </div>
+                <button id="profileSongButton" type="button" aria-label="Pause profile song">Ⅱ</button>
+              </div>
+              <div class="profile-detail-grid">
+                <div>
+                  <p class="kicker">about</p>
+                  <p id="profileAbout">film student. coffee addict. i love old cabs and long walks home.</p>
+                </div>
+              </div>
+              <label class="song-picker" id="profileSongPicker" for="songSelect" hidden>
+                <span>Hidden profile song picker</span>
+                <select id="songSelect">
+                  <option value="Bags|Clairo">Bags · Clairo</option>
+                  <option value="Crushed Velvet|Ethel Cain">Crushed Velvet · Ethel Cain</option>
+                  <option value="Pink Moon|Nick Drake">Pink Moon · Nick Drake</option>
+                  <option value="Supercut|Lorde">Supercut · Lorde</option>
+                </select>
+              </label>
+            </section>
+          </section>
+        </article>
+      </section>
+
+      <section id="feed" class="view" aria-label="Internal feed">
+        <section class="public-feed-shell" aria-label="Internal feed">
+          <div class="feed-composer">
+            <span class="avatar you" data-self-initial>a</span>
+            <input id="feedComposerInput" type="text" placeholder="what’s on your mind?" />
+            <div class="composer-tools" aria-label="Post tools">
+              <label class="feed-upload-button" for="feedUploadInput">
+                upload
+                <input id="feedUploadInput" type="file" accept="image/*,audio/*,video/*" />
+              </label>
+              <span id="feedUploadName" class="feed-upload-name"></span>
+              <button id="feedPostButton" type="button">post</button>
+            </div>
+          </div>
+
+          <nav class="feed-filter-tabs" aria-label="Feed filters">
+            <button class="active" type="button">for you</button>
+            <button type="button">following</button>
+            <button class="feed-sliders" type="button" aria-label="Feed controls">☷</button>
+          </nav>
+
+          <div class="public-feed-grid">
+            <article class="public-post music-post">
+              <header>
+                <button class="feed-author-avatar" type="button" data-profile-user="miles" aria-label="Open miles profile"><span class="avatar miles">m</span></button>
+                <button class="feed-author-name" type="button" data-profile-user="miles"><strong>miles</strong><time>May 22, 5:19 PM</time></button>
+              </header>
+              <p>this album is everything right now</p>
+              <div class="feed-album">
+                <span class="album-thumb"></span>
+                <div><strong>Carrie & Lowell</strong><span>Sufjan Stevens</span></div>
+                <button type="button" aria-label="Play">▶</button>
+              </div>
+              <footer><button type="button" data-like-button>♡ 12</button><button type="button" data-repost-button>⇄</button></footer>
+            </article>
+
+            <article class="public-post photo-post">
+              <header>
+                <button class="feed-author-avatar" type="button" data-profile-user="ruby" aria-label="Open ruby profile"><span class="avatar ruby">r</span></button>
+                <button class="feed-author-name" type="button" data-profile-user="ruby"><strong>ruby</strong><time>May 22, 5:06 PM</time></button>
+              </header>
+              <p>late night drives</p>
+              <div class="feed-photo road-photo"></div>
+              <footer><button type="button" data-like-button>♡ 23</button><button type="button" data-repost-button>⇄</button></footer>
+            </article>
+
+            <article class="public-post photo-post wide">
+              <header>
+                <button class="feed-author-avatar" type="button" data-profile-user="josh" aria-label="Open josh profile"><span class="avatar josh">j</span></button>
+                <button class="feed-author-name" type="button" data-profile-user="josh"><strong>josh</strong><time>May 22, 4:21 PM</time></button>
+              </header>
+              <p>clouds looked like this<br>on my walk home</p>
+              <div class="feed-photo cloud-photo"></div>
+              <footer><button type="button" data-like-button>♡ 31</button><button type="button" data-repost-button>⇄</button></footer>
+            </article>
+
+            <article class="public-post playlist-post">
+              <header>
+                <button class="feed-author-avatar" type="button" data-profile-user="sienna" aria-label="Open sienna profile"><span class="avatar sienna">s</span></button>
+                <button class="feed-author-name" type="button" data-profile-user="sienna"><strong>sienna</strong><time>May 22, 3:44 PM</time></button>
+              </header>
+              <p>new playlist</p>
+              <div class="feed-playlist">
+                <strong>rainy day</strong>
+                <span>12 songs</span>
+                <button type="button" aria-label="Play playlist">▶</button>
+              </div>
+              <footer><button type="button" data-like-button>♡ 18</button><button type="button" data-repost-button>⇄</button></footer>
+            </article>
+
+            <article class="public-post photo-post wide">
+              <header>
+                <button class="feed-author-avatar" type="button" data-profile-user="ava" aria-label="Open ava profile"><span class="avatar ava">a</span></button>
+                <button class="feed-author-name" type="button" data-profile-user="ava"><strong>ava</strong><time>May 22, 2:37 PM</time></button>
+              </header>
+              <p>film night with the girls</p>
+              <div class="feed-photo film-photo"></div>
+              <footer><button type="button" data-like-button>♡ 26</button><button type="button" data-repost-button>⇄</button></footer>
+            </article>
+
+            <article class="public-post text-post">
+              <header>
+                <button class="feed-author-avatar" type="button" data-profile-user="self" aria-label="Open your profile"><span class="avatar you" data-self-initial>a</span></button>
+                <button class="feed-author-name" type="button" data-profile-user="self"><strong data-self-name>alex</strong><time>May 22, 1:18 PM</time></button>
+              </header>
+              <p>thinking about everything<br>all at once</p>
+              <footer><button type="button" data-like-button>♡ 17</button><button type="button" data-repost-button>⇄</button></footer>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <section id="settings" class="view" aria-labelledby="settingsTitle">
+        <header class="settings-header">
+          <div>
+            <p class="kicker">settings</p>
+            <h1 id="settingsTitle">Make the room yours.</h1>
+            <p>Early aesthetic controls. Eventually this becomes full custom profile code: layouts, cursors, background media, type, colors, embeds, the whole old-internet toolbox.</p>
+          </div>
+        </header>
+
+        <section class="settings-panel" aria-labelledby="aestheticsTitle">
+          <div class="section-heading">
+            <h2 id="aestheticsTitle">Aesthetics</h2>
+            <p id="activeAestheticLabel">Current: Midnight Apartment</p>
+          </div>
+          <div class="aesthetic-options">
+            <button class="aesthetic-card active" type="button" data-aesthetic="midnight">
+              <span class="aesthetic-swatch midnight-swatch"></span>
+              <strong>Midnight Apartment</strong>
+              <em>Rain, warm windows, soft glow, late-night presence.</em>
+            </button>
+            <button class="aesthetic-card" type="button" data-aesthetic="2014">
+              <span class="aesthetic-swatch tumblr-swatch"></span>
+              <strong>2014</strong>
+              <em>Black denim, off-white type, grey glass, pastel blue, pink, mint.</em>
+            </button>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <button class="messages-dock" id="messagesDock" type="button" aria-controls="messages" aria-expanded="false">
+    <span>✉</span>
+    <strong>Messages</strong>
+  </button>
+
+  <button class="rooms-dock" id="roomsDock" type="button" aria-controls="rooms" aria-expanded="false">
+    <span>◌</span>
+    <strong>Rooms</strong>
+  </button>
+
+  <section class="post-editor" id="postEditor" aria-labelledby="postEditorTitle" aria-hidden="true">
+    <div class="post-editor-panel">
+      <h2 id="postEditorTitle">Edit post</h2>
+      <label for="postEditorText">
+        Text
+        <textarea id="postEditorText"></textarea>
+      </label>
+      <div class="post-editor-actions">
+        <button id="deletePostButton" class="danger-button" type="button">delete</button>
+        <button id="cancelEditPostButton" type="button">cancel</button>
+        <button id="saveEditPostButton" type="button">save</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js?v=46"></script>
+</body>
+</html>
